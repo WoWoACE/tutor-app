@@ -101,7 +101,7 @@ function dateFromDM(d, m) {
 function fmtDate(iso) {
   if (!iso) return "";
   var p = iso.split("-");
-  return p[2] + "/" + p[1];
+  return p[2] + "/" + p[1] + "/" + p[0];
 }
 
 function isOverdue(due) {
