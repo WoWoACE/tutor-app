@@ -1,0 +1,16 @@
+{
+  "name": "補習記錄",
+  "short_name": "補習記錄",
+  "description": "補習老師嘅學生進度同待印清單",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f6",
+  "theme_color": "#2563eb",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
