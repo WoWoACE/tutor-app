@@ -1,0 +1,307 @@
+/* ============ 補習記錄 — 手機優先介面 ============ */
+
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --danger: #dc2626;
+  --green: #16a34a;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Helvetica Neue", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-bottom: 76px; /* 留位俾底部 tab bar */
+}
+
+#app { max-width: 520px; margin: 0 auto; }
+
+h1, h2 { margin: 0; }
+h1 { font-size: 18px; }
+h2 { font-size: 15px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+
+/* ---------- 頂欄 ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+}
+.topbar h1 { flex: 1; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .btn {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* ---------- 版面 ---------- */
+
+.page {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+.empty { color: var(--muted); text-align: center; padding: 28px 8px; font-size: 15px; }
+.muted { color: var(--muted); font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+
+/* ---------- 同步狀態 ---------- */
+
+.sync-status {
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.sync-status.ok { background: #dcfce7; border-color: #bbf7d0; color: #166534; }
+.sync-status.bad { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+
+/* ---------- 按鈕 ---------- */
+
+.btn {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+.btn.primary:active { background: var(--blue-dark); }
+.btn.danger { background: #fff; border-color: #fecaca; color: var(--danger); }
+.btn.big { display: block; width: 100%; padding: 14px; font-size: 16px; }
+.btn.small { padding: 7px 12px; font-size: 14px; }
+.btn.full { display: block; width: 100%; margin-top: 12px; }
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.link-btn:active { color: var(--danger); }
+
+/* ---------- 學生名單 ---------- */
+
+.student-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+}
+.student-card:active { background: #f9fafb; }
+.sc-name { font-size: 18px; font-weight: 700; }
+.sc-form {
+  display: inline-block;
+  background: #e0e7ff;
+  color: var(--blue-dark);
+  border-radius: 8px;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sc-sub { color: var(--muted); font-size: 14px; margin-top: 3px; }
+.sc-meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.badge {
+  display: inline-block;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- 學生詳情 ---------- */
+
+.info-card { font-size: 15px; }
+.info-card div + div { margin-top: 3px; color: var(--muted); }
+
+.l-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.l-date { font-weight: 700; font-size: 15px; }
+.l-items { margin: 0; padding-left: 18px; }
+.l-items li { margin: 3px 0; }
+
+/* ---------- 待印 ---------- */
+
+.print-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.tick {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  color: #94a3b8;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tick:active { background: #dcfce7; border-color: var(--green); color: var(--green); }
+.tick.undone { color: #94a3b8; }
+.pr-info { flex: 1; min-width: 0; }
+.pr-name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.pr-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.pr-due { font-size: 13px; margin-top: 2px; color: var(--muted); }
+.pr-due.overdue { color: var(--danger); font-weight: 600; }
+.pr-done-note { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.due-input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafafa;
+  color: var(--text);
+}
+
+.tabs {
+  display: flex;
+  background: #e5e7eb;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+}
+.tabs button {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 10px;
+  font-size: 15px;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs button.on { background: #fff; color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+
+/* ---------- 表單 ---------- */
+
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 0;
+}
+input, select, textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 12px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--blue); }
+
+#done-rows input, #print-rows input { margin-bottom: 8px; }
+
+/* ---------- Modal ---------- */
+
+#modal { display: none; }
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-card {
+  background: #fff;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 18px 18px 0 0;
+  padding: 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.modal-card h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+/* ---------- 底部 tab bar ---------- */
+
+#tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  max-width: 520px;
+  margin: 0 auto;
+}
+#tabbar button {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 11px 0 13px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+#tabbar button.on { color: var(--blue); font-weight: 700; }
