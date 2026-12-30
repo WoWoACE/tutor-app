@@ -199,17 +199,18 @@ h2 { font-size: 15px; color: var(--muted); margin-top: 8px; font-weight: 600; }
 .pr-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .pr-due { font-size: 13px; margin-top: 2px; color: var(--muted); }
 .pr-due.overdue { color: var(--danger); font-weight: 600; }
-.pr-done-note { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
 .due-input {
-  width: 100%;
-  margin-top: 6px;
-  padding: 8px 10px;
-  font-size: 15px;
+  width: 122px;
+  margin: 0;
+  padding: 7px 8px;
+  font-size: 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fafafa;
   color: var(--text);
+  flex-shrink: 0;
 }
+.due-input.overdue { border-color: #fca5a5; background: #fef2f2; color: var(--danger); }
 
 .tabs {
   display: flex;
