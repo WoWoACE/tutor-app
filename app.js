@@ -619,8 +619,8 @@ function viewPrints() {
   function row(p) {
     var st = studentById(p.studentId);
     var dueHtml = p.status === "todo"
-      ? '<input type="date" class="due-input" value="' + esc(p.due || "") + '" onchange="setDue(\'' + p.id + '\', this.value)" aria-label="期限">'
-      : '<span class="pr-done-note">已印 ' + (p.doneAt ? fmtDate(isoDate(new Date(p.doneAt))) : "") + "</span>";
+      ? '<input type="date" class="due-input' + (p.due && isOverdue(p.due) ? " overdue" : "") + '" value="' + esc(p.due || "") + '" onchange="setDue(\'' + p.id + '\', this.value)" aria-label="期限">'
+      : "";
     return (
       '<div class="card print-row">' +
         (p.status === "todo"
@@ -629,10 +629,10 @@ function viewPrints() {
         '<div class="pr-info">' +
           '<div class="pr-name">' + esc(p.name) + "</div>" +
           '<div class="pr-sub">' + esc(st ? st.name : "？") +
-            (p.due && p.status === "todo" ? ' · 期限 ' + fmtDate(p.due) + (isOverdue(p.due) ? " ⚠️" : "") : "") +
+            (p.status === "done" && p.doneAt ? " · 已印 " + fmtDate(isoDate(new Date(p.doneAt))) : "") +
           "</div>" +
-          dueHtml +
         "</div>" +
+        dueHtml +
         '<button class="link-btn" onclick="delPrint(\'' + p.id + '\')">刪</button>' +
       "</div>"
     );
