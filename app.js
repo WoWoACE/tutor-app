@@ -155,12 +155,34 @@ function loadData() {
     }
   } catch (e) { console.warn(e); }
   var seeded = parseNotes(SEED_TEXT);
+  seeded._freshSeed = true;
   saveData(seeded);
   return seeded;
 }
 
-function saveData(d) {
+/* 偵測「純示範數據」：同種子一模一樣（6 學生、54 堂、冇待印）。
+   用嚟保護雲端資料：本地一旦係示範數據，就唔准覆蓋雲端。 */
+function looksLikeSeed(d) {
+  if (!d) return false;
+  if ((d.prints || []).length !== 0) return false;
+  if (!Array.isArray(d.students) || d.students.length !== 6) return false;
+  if (!Array.isArray(d.lessons) || d.lessons.length !== 54) return false;
+  var names = d.students.map(function (s) { return s.name; }).sort().join(",");
+  return names === "Adrian,Daniel,Griffin,Jack,Yara,阿濤";
+}
+
+/* 本地數據係咪「未經用戶編輯」：
+   - 新種子（_freshSeed === true）
+   - 或者舊版本生成、冇編輯記錄（_freshSeed 唔存在）但內容同種子一模一樣 */
+function isFreshData() {
+  if (DB._freshSeed === true) return true;
+  if (DB._freshSeed !== false && looksLikeSeed(DB)) return true;
+  return false;
+}
+
+function saveData(d, userEdit) {
   var target = d || DB;
+  if (userEdit) target._freshSeed = false;
   target.savedAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
@@ -252,6 +274,8 @@ var pushTimer = null;
 
 function schedulePush() {
   if (!syncEnabled()) return;
+  /* 保護：本地只係示範／種子數據嗰陣，唔准自動推上雲端覆蓋真實資料 */
+  if (isFreshData()) return;
   if (pushTimer) clearTimeout(pushTimer);
   pushTimer = setTimeout(function () { syncPush(); }, 1500);
 }
@@ -278,8 +302,11 @@ async function syncPull() {
     if (remote) {
       var remoteAt = remote.savedAt || 0;
       var localAt = DB.savedAt || 0;
-      if (remoteAt > localAt) {
+      /* 本地係種子／示範數據（例如刪咗主畫面捷徑令 iOS 清咗本地資料），
+         一定以雲端為準，攞返真實資料 */
+      if (isFreshData() || remoteAt > localAt) {
         DB = remote;
+        DB._freshSeed = false;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e) {}
         if (typeof document !== "undefined") render();
       }
@@ -287,7 +314,9 @@ async function syncPull() {
     cfg.lastSyncAt = Date.now();
     saveSyncCfg(cfg);
     setSyncStatus("✅ 已同步 " + fmtTime(cfg.lastSyncAt), true);
-    if (!remote || (remote.savedAt || 0) <= (DB.savedAt || 0)) {
+    if (!remote && !isFreshData()) {
+      await syncPush();
+    } else if (remote && !isFreshData() && (remote.savedAt || 0) <= (DB.savedAt || 0)) {
       await syncPush();
     }
   } catch (e) {
@@ -347,6 +376,7 @@ function mergeData(remote) {
     lessons: union(DB.lessons, remote.lessons),
     prints: union(DB.prints, remote.prints),
     savedAt: Date.now(),
+    _freshSeed: false,
   };
   DB = merged;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e) {}
@@ -573,7 +603,7 @@ function saveLesson() {
   prints.forEach(function (name) {
     DB.prints.push({ id: uid(), studentId: s.id, name: name, due: "", status: "todo", createdAt: Date.now() });
   });
-  saveData();
+  saveData(null, true);
   goStudent(s.id);
 }
 
@@ -625,29 +655,29 @@ function viewPrints() {
 
 function markPrinted(id) {
   var p = DB.prints.find(function (x) { return x.id === id; });
-  if (p) { p.status = "done"; p.doneAt = Date.now(); saveData(); render(); }
+  if (p) { p.status = "done"; p.doneAt = Date.now(); saveData(null, true); render(); }
 }
 
 function unmarkPrinted(id) {
   var p = DB.prints.find(function (x) { return x.id === id; });
-  if (p) { p.status = "todo"; p.doneAt = null; saveData(); render(); }
+  if (p) { p.status = "todo"; p.doneAt = null; saveData(null, true); render(); }
 }
 
 function setDue(id, val) {
   var p = DB.prints.find(function (x) { return x.id === id; });
-  if (p) { p.due = val; saveData(); }
+  if (p) { p.due = val; saveData(null, true); }
 }
 
 function delPrint(id) {
   if (!confirm("刪走呢項待印嘢？")) return;
   DB.prints = DB.prints.filter(function (x) { return x.id !== id; });
-  saveData(); render();
+  saveData(null, true); render();
 }
 
 function delLesson(id) {
   if (!confirm("刪走呢堂紀錄？")) return;
   DB.lessons = DB.lessons.filter(function (x) { return x.id !== id; });
-  saveData(); render();
+  saveData(null, true); render();
 }
 
 /* ---------- 學生表單（新增／編輯） ---------- */
@@ -701,7 +731,7 @@ function saveStudentForm(id) {
   } else {
     DB.students.push(Object.assign({ id: uid() }, data));
   }
-  saveData();
+  saveData(null, true);
   closeModal();
   render();
 }
@@ -711,7 +741,7 @@ function delStudent(id) {
   DB.students = DB.students.filter(function (s) { return s.id !== id; });
   DB.lessons = DB.lessons.filter(function (l) { return l.studentId !== id; });
   DB.prints = DB.prints.filter(function (p) { return p.studentId !== id; });
-  saveData();
+  saveData(null, true);
   closeModal();
   goTab("students");
 }
@@ -742,7 +772,7 @@ function savePrintForm() {
   var due = document.getElementById("pf-due").value;
   if (!sid || !name) { alert("要揀學生同寫低要 print 乜"); return; }
   DB.prints.push({ id: uid(), studentId: sid, name: name, due: due, status: "todo", createdAt: Date.now() });
-  saveData();
+  saveData(null, true);
   closeModal();
   render();
 }
@@ -813,7 +843,7 @@ function confirmImportNotes() {
   DB.students = DB.students.concat(pendingImport.students);
   DB.lessons = DB.lessons.concat(pendingImport.lessons);
   pendingImport = null;
-  saveData();
+  saveData(null, true);
   closeModal();
   render();
   alert("匯入完成 ✅");
@@ -825,7 +855,7 @@ function clearAll() {
   if (!confirm("確定清空全部資料？清空之後會同步埋上雲端。")) return;
   if (!confirm("再確認一次：真係要清空？")) return;
   DB = { students: [], lessons: [], prints: [] };
-  saveData();
+  saveData(null, true);
   render();
 }
 
@@ -861,6 +891,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     parseNotes: parseNotes, dateFromDM: dateFromDM, isoDate: isoDate, fmtDate: fmtDate, SEED_TEXT: SEED_TEXT,
     getSyncCfg: getSyncCfg, saveSyncCfg: saveSyncCfg, syncEnabled: syncEnabled,
+    looksLikeSeed: looksLikeSeed, isFreshData: isFreshData,
     b64encode: b64encode, b64decode: b64decode,
     fetchRemote: fetchRemote, syncPull: syncPull, syncPush: syncPush, mergeData: mergeData, union: union,
   };
